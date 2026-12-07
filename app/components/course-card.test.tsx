@@ -42,6 +42,15 @@ describe("CourseCard", () => {
     expect(header).toMatch(/by (<!-- -->)?Sarah Chen/);
   });
 
+  it("sets the instructor in body-size, full-contrast text, not small print", () => {
+    const header = between(render(), course.title, course.description);
+    const instructorLine = header.match(/<span class="([^"]*)"><img/);
+    expect(instructorLine?.[1]).toContain("text-sm");
+    expect(instructorLine?.[1]).toContain("text-foreground");
+    expect(instructorLine?.[1]).not.toContain("text-xs");
+    expect(instructorLine?.[1]).not.toContain("text-muted-foreground");
+  });
+
   it("keeps the instructor out of the footer", () => {
     const html = render({ footer: <span>FOOTER</span> });
 

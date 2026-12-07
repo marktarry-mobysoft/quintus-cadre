@@ -75,7 +75,7 @@ function CourseInstructor({
   avatarUrl: string | null;
 }) {
   return (
-    <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+    <span className="mt-1 flex items-center gap-1.5 text-sm font-medium text-foreground">
       <UserAvatar name={name} avatarUrl={avatarUrl} className="size-[25px]" />
       by {name}
     </span>
@@ -91,7 +91,7 @@ export function CourseCardSkeleton() {
         <Skeleton className="h-5 w-3/4" />
         <div className="mt-1 flex items-center gap-1.5">
           <Skeleton className="size-[25px] rounded-full" />
-          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-4 w-28" />
         </div>
         <Skeleton className="mt-1 h-4 w-24" />
       </CardHeader>

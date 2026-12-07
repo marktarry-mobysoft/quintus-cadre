@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -12,38 +13,37 @@ const course: CourseCardCourse = {
   instructorAvatarUrl: "/avatars/sarah.png",
 };
 
+function render(
+  props: Partial<ComponentProps<typeof CourseCard>> = {}
+): string {
+  return renderToStaticMarkup(
+    <MemoryRouter>
+      <CourseCard course={course} footer="$39.99" {...props} />
+    </MemoryRouter>
+  );
+}
+
 function between(html: string, from: string, to: string) {
-  return html.slice(html.indexOf(from), html.indexOf(to));
+  const start = html.indexOf(from);
+  const end = html.indexOf(to);
+  if (start < 0 || end < 0 || end < start) {
+    throw new Error(`"${from}" does not come before "${to}"`);
+  }
+  return html.slice(start, end);
 }
 
 describe("CourseCard", () => {
   it("links the whole tile to the course page", () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <CourseCard course={course} footer="$39.99" />
-      </MemoryRouter>
-    );
-
-    expect(html).toContain('href="/courses/intro-to-typescript"');
+    expect(render()).toContain('href="/courses/intro-to-typescript"');
   });
 
   it("names the instructor as 'by …' under the title, before the description", () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <CourseCard course={course} footer="$39.99" />
-      </MemoryRouter>
-    );
-
-    const header = between(html, course.title, course.description);
+    const header = between(render(), course.title, course.description);
     expect(header).toMatch(/by (<!-- -->)?Sarah Chen/);
   });
 
   it("keeps the instructor out of the footer", () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <CourseCard course={course} footer={<span>FOOTER</span>} />
-      </MemoryRouter>
-    );
+    const html = render({ footer: <span>FOOTER</span> });
 
     const afterDescription = html.slice(html.indexOf(course.description));
     expect(afterDescription).toContain("FOOTER");
@@ -52,30 +52,17 @@ describe("CourseCard", () => {
   });
 
   it("shows the instructor avatar at 25px", () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <CourseCard course={course} footer="$39.99" />
-      </MemoryRouter>
-    );
-
-    expect(html).toMatch(
+    expect(render()).toMatch(
       /<img src="\/avatars\/sarah.png" alt="Sarah Chen" class="[^"]*size-\[25px\]/
     );
   });
 
   it("puts the eyebrow above the title and the rating below the instructor", () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <CourseCard
-          course={course}
-          eyebrow={<span>EYEBROW</span>}
-          rating={<span>RATING</span>}
-          footer="$39.99"
-        >
-          <div>PROGRESS</div>
-        </CourseCard>
-      </MemoryRouter>
-    );
+    const html = render({
+      eyebrow: <span>EYEBROW</span>,
+      rating: <span>RATING</span>,
+      children: <div>PROGRESS</div>,
+    });
 
     const order = ["EYEBROW", course.title, "Sarah Chen", "RATING", "PROGRESS"];
     const positions = order.map((text) => html.indexOf(text));

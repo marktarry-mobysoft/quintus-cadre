@@ -30,6 +30,7 @@ import { formatPrice } from "~/lib/utils";
 import { resolveCountry } from "~/lib/country.server";
 import { calculatePppPrice } from "~/lib/ppp";
 import { StarRating } from "~/components/star-rating";
+import { CourseCardDescription } from "~/components/course-card-description";
 
 function buildCourseQuery(
   search: string | null,
@@ -486,9 +487,7 @@ export default function CourseCatalog({ loaderData }: Route.ComponentProps) {
                   />
                 </CardHeader>
                 <CardContent>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {course.description}
-                  </p>
+                  <CourseCardDescription description={course.description} />
                 </CardContent>
                 {course.progress !== null && course.progress > 0 && (
                   <CardContent className="pt-0">

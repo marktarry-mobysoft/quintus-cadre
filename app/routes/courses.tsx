@@ -357,7 +357,9 @@ function CourseCardSkeleton() {
         <Skeleton className="mt-1 h-4 w-24" />
       </CardHeader>
       <CardContent>
-        <Skeleton className="mb-1 h-3 w-full" />
+        {Array.from({ length: 4 }, (_, line) => (
+          <Skeleton key={line} className="mb-1 h-3 w-full" />
+        ))}
         <Skeleton className="h-3 w-2/3" />
       </CardContent>
       <CardFooter className="flex items-center justify-between">
